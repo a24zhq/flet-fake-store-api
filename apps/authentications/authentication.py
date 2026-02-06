@@ -75,8 +75,13 @@ class AuthenticationView(GenericViewSet):
         
     def authenticate(self, request):
         """ Authenticate User """
+
+        print(f"🐛 login req: {request.data}")
         
-        username = request.data.get('login')
+        # TODO X: fix here!
+        # username can be phone_number, email or username
+        username = request.data.get('login') or request.data.get('email') or request.data.get('username')  
+
         password = request.data.get('password')
 
         user = None
