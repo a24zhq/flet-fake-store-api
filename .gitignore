@@ -10,7 +10,10 @@ wheels/
 .venv
 .environments
 *.lock
-**migrations/
+
+# keep this
+# **migrations/
+
 *.db
 *.sqlite3
 

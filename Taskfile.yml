@@ -1,0 +1,144 @@
+version: "3"
+
+#
+# sub namespace: https://taskfile.dev/#/usage?id=including-other-taskfiles
+#
+includes:
+  landing:
+    aliases: ["site"]
+    taskfile: biz/landing/
+    dir: biz/landing/
+    optional: true
+
+#
+# global vars: https://taskfile.dev/#/usage?id=variables
+#
+vars:
+  VAR1: "some-var"
+
+# global env:
+env:
+  ENV1: testing
+
+# env file:
+dotenv:
+  - .env
+
+################################################################################################
+
+tasks:
+  default:
+    cmds:
+      - echo "hello world"
+
+  install:uv:
+    aliases: ["i:uv"]
+    cmds:
+      # On macOS and Linux.
+      - curl -LsSf https://astral.sh/uv/install.sh | sh
+      - uv --version
+
+  install:
+    aliases: ["i"]
+    cmds:
+      - uv sync --all-packages --all-groups
+
+  # 初始化数据库
+  init:db:
+    aliases: ["i:db"]
+    cmds:
+      - cp .env.example .env
+      - uv run python manage.py makemigrations accounts
+      - uv run python manage.py makemigrations authentications
+      - uv run python manage.py makemigrations billings
+      - uv run python manage.py makemigrations categories
+      - uv run python manage.py makemigrations notifications
+      - uv run python manage.py makemigrations orders
+      - uv run python manage.py makemigrations products
+      - uv run python manage.py makemigrations realtime
+      - uv run python manage.py migrate
+
+  # 初始化超级用户
+  init:user:
+    aliases: ["i:user"]
+    cmds:
+      - |
+        uv run python manage.py createsuperuser \
+          --email admin@example.com \
+          --username admin \
+          --phone_number +8613800000000 \
+          --skip-checks
+
+  run:
+    aliases: ["r"]
+    cmds:
+      - uv run python manage.py runserver 10000
+
+  open:admin:
+    cmds:
+      - open http://localhost:10000/admin
+
+  uv:
+    cmds:
+      - uv {{.CLI_ARGS}}
+
+  fmt:
+    cmds:
+      # - uv run ruff format . --config=pyproject.toml
+      - uv run ruff check --fix . --config=pyproject.toml
+      - uv run ruff check --fix . --config=pyproject.toml
+      - uv run ruff format . --config=pyproject.toml
+      # - uv run ruff format .
+    ignore_error: true
+
+  sync:
+    cmds:
+      - uv sync --all-packages --all-groups --upgrade
+
+  docs:
+    cmds:
+      - uv sync --all-packages --all-groups
+      - uv run mkdocs serve --open --watch=docs --watch=mkdocs.yml --dev-addr=localhost:5003
+
+  ################################################################################
+
+  count:
+    cmds:
+      - tokei # 代码统计: https://github.com/XAMPPRocky/tokei
+
+  quick:
+    aliases: ["q"]
+    cmds:
+      - task: cc
+      - task: push
+
+  # usage: task rc -- 2
+  rc:
+    aliases: ["reset:commit"]
+    cmds:
+      - git reset --soft HEAD~{{.CLI_ARGS}}
+      - task: c
+
+  cc:
+    cmds:
+      - task: commit
+      - task: commit
+
+  commit:
+    aliases: ["c"]
+    cmds:
+      - git add .
+      - git status
+      - |
+        git commit -m 'chore: update' --no-verify
+    ignore_error: true
+
+  pull:
+    cmds:
+      - git config pull.rebase false
+      - git pull origin main
+
+  push:
+    cmds:
+      - git push origin main --tags
+      - repo_url=`git remote -v | grep push | awk -F ":" '{print $2}' | awk -F ".git" '{print "https://github.com/"$1}'`; open $repo_url

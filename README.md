@@ -32,7 +32,7 @@ git clone https://github.com/AllDotPy/fake-store-api.git
 cd fake-store
 ```
 
-2. Create a virtual environment and activate it:
+1. Create a virtual environment and activate it:
 
 ```bash
 uv venv --python 3.11
@@ -40,24 +40,37 @@ source venv/bin/activate  # On Linux/Mac
 venv\Scripts\activate  # On Windows
 ```
 
-3. Install dependencies with uv:
+1. Install dependencies with uv:
 
 ```bash
 uv sync
 ```
 
-4. Set up the database:
+1. Set up the database:
 
 ```bash
+
+# fix this:
+python manage.py makemigrations accounts
+python manage.py makemigrations authentications
+python manage.py makemigrations billings
+python manage.py makemigrations categories
+python manage.py makemigrations notifications
+python manage.py makemigrations orders
+python manage.py makemigrations products
+python manage.py makemigrations realtime
+
+# then:
 python manage.py migrate
 ```
 
-5. Create a super user
+1. Create a super user
+
 ```bash
 python manage.py createsuperuser
 ```
 
-6. Run the development server:
+1. Run the development server:
 
 ```bash
 python manage.py runserver
@@ -72,6 +85,7 @@ Refer to the API documentation for more details on available endpoints and their
 ## populating the database
 
 to create generic products with categories run:
+
 ```bash
 python manage.py populate
 # this will create 100 products use -l to specify the number of products.
@@ -93,6 +107,6 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ## Contact
 
-For any questions or suggestions, feel free to contact us at: hello@alldotpy.com
+For any questions or suggestions, feel free to contact us at: <hello@alldotpy.com>
 
 Feel free to customize this template according to the specifics of your project and any additional information you want to include.
